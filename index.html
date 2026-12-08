@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Master Defense Map</title>
-<meta name="claude:search" content="A single reference poster of a RAG AI system's architecture with every security control listed directly on each component, assuming full hardening. Shows the API gateway, orchestrator, prompt construction, LLM, tool layer, output processing, logging, RAG retrieval path, vector database, ingestion pipeline, knowledge base, and model build/supply chain, each annotated with its Prevent, Limit and Detect controls. Resembles a Miro-board security architecture diagram or an OWASP/MITRE ATLAS control-mapping cheat sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -30,9 +29,8 @@ h1,h2,h3 { font-family:'Space Grotesk',Arial,sans-serif; margin:0; text-wrap:bal
 .hero .stat span { font-size:14px; color:#C9D3E6; }
 </style>
 <div class="hero">
-  <div class="eye">TryHackMe AI-1 · master reference</div>
-  <h1>Every component. Every control. All switched on at once.</h1>
-  <p>A single attack scenario shows the one or two controls that stop it. In practice, a team doesn't harden a system against one attack pattern &mdash; it hardens every component so that it resists as many attack patterns as possible, all the time. This map takes the controls from the 21 scenarios in the course material and lays all of them, Prevent / Limit / Detect, directly on the component that owns them. Nothing here is attack-specific: assume every control below is deployed simultaneously, on one shared RAG AI stack.</p>
+  <h1>Security Controls for your Retrieval Augmented Generation (RAG) AI Stack.</h1>
+  <p>A single attack scenario shows the one or two controls that stop it. In practice, a team doesn't harden a system against one attack pattern &mdash; it hardens every component so that it resists as many attack patterns as possible, all the time. This map takes the controls from 21 threat model scenarios and lays all of them, Prevent / Limit / Detect, directly on the component that owns them. Nothing here is attack-specific: assume every control below is deployed simultaneously, on one shared RAG AI stack.</p>
   <div class="stat-row">
     <div class="stat"><b>21</b><span>components mapped</span></div>
     <div class="stat"><b>86</b><span>distinct controls</span></div>
