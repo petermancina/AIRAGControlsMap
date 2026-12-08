@@ -1,6 +1,6 @@
 # AI RAG Controls Map
 
-A single reference diagram of a RAG AI system's architecture with **every security control** from the TryHackMe AI-1 course material (OWASP LLM Top 10, STRIDE-AI, MITRE ATLAS/ATT&CK, NIST AI RMF) laid directly on the component that owns it.
+A single reference diagram of a RAG AI system's architecture with **every security control** from the TryHackMe AI Security pathway material (OWASP LLM Top 10, STRIDE-AI, MITRE ATLAS/ATT&CK, NIST AI RMF) laid directly on the component that owns it.
 
 **[View the live map →](https://petermancina.github.io/AIRAGControlsMap/)**
 
