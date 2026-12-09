@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Master Defense Map</title>
-<meta name="claude:search" content="A single reference poster of a RAG AI system's architecture with every security control listed directly on each component, assuming full hardening. Shows the API gateway, orchestrator, prompt construction, LLM, tool layer, output processing, logging, RAG retrieval path, vector database, ingestion pipeline, knowledge base, and model build/supply chain, each annotated with its Prevent, Limit and Detect controls. Resembles a Miro-board security architecture diagram or an OWASP/MITRE ATLAS control-mapping cheat sheet.">
+<title>AI Security Controls Explorer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -30,8 +29,8 @@ h1,h2,h3 { font-family:'Space Grotesk',Arial,sans-serif; margin:0; text-wrap:bal
 .hero .stat span { font-size:14px; color:#C9D3E6; }
 </style>
 <div class="hero">
-  <h1>Security Controls for Retrieval Augmented Generation (RAG) AI Stacks.</h1>
-  <p>A single attack scenario shows the one or two controls that stop it. In practice, a team doesn't harden a system against one attack pattern &mdash; it hardens every component so that it resists as many attack patterns as possible, all the time. This map takes the controls from 21 threat model scenarios and lays all of them, Prevent / Limit / Detect, directly on the component that owns them. Nothing here is attack-specific: assume every control below is deployed simultaneously, on one shared RAG AI stack. Reference for students preparing for the TryHackMe AI1 certification exam</p>
+  <h1>Security Controls for Retrieval Augmented Generation (RAG) AI Stacks</h1>
+  <p>A single attack scenario shows the one or two controls that stop it. In practice, a team doesn't harden a system against one attack pattern &mdash; it hardens every component so that it resists as many attack patterns as possible, all the time. This map takes the controls from 21 threat model scenarios and lays all of them, Prevent / Limit / Detect, directly on the component that owns them. Nothing here is attack-specific: assume every control below is deployed simultaneously, on one shared RAG AI stack.</p>
   <div class="stat-row">
     <div class="stat"><b>21</b><span>components mapped</span></div>
     <div class="stat"><b>86</b><span>distinct controls</span></div>
@@ -448,7 +447,7 @@ function render(){
 .foot .refs a:hover { text-decoration:underline; }
 </style>
 <div class="foot">
-  <p>Controls drawn from the 21 attack scenarios in the AI-1 course material (OWASP LLM Top 10, STRIDE-AI, MITRE ATLAS/ATT&amp;CK, NIST AI RMF). Component names are generic so this map applies to any organization's RAG AI stack, not one industry's. This is a target end state for study purposes, not a vendor-specific implementation guide.</p>
+  <p>Controls drawn from 21 attack scenarios in OWASP LLM Top 10, STRIDE-AI, MITRE ATLAS/ATT&amp;CK, NIST AI RMF. Component names are generic so this map applies to any organization's RAG AI stack. This is a target end state for study purposes, not a vendor-specific implementation guide.</p>
   <ul class="refs">
     <li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP LLM Top 10 &ndash; genai.owasp.org/llm-top-10</a></li>
     <li><a href="https://learn.microsoft.com/en-us/security/engineering/threat-modeling-aiml" target="_blank" rel="noopener">STRIDE-AI (Microsoft threat modeling for AI/ML systems) &ndash; learn.microsoft.com</a></li>
