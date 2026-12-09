@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Defense Map</title>
+<meta name="claude:search" content="A single reference poster of a RAG AI system's architecture with every security control listed directly on each component, assuming full hardening. Shows the API gateway, orchestrator, prompt construction, LLM, tool layer, output processing, logging, RAG retrieval path, vector database, ingestion pipeline, knowledge base, and model build/supply chain, each annotated with its Prevent, Limit and Detect controls. Resembles a Miro-board security architecture diagram or an OWASP/MITRE ATLAS control-mapping cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --ink:#14213D; --bg:#F7F6F2; --card:#FFFEFB; --line:#D7DCE4;
+  --blue:#1856B8; --amber:#A8550A; --purple:#6E42C1; --gold:#F2B01E; --mute:#667085;
+  color-scheme: light;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',Arial,sans-serif; }
+h1,h2,h3 { font-family:'Space Grotesk',Arial,sans-serif; margin:0; text-wrap:balance; }
+</style>
+</head>
+<body>
+
+<style>
+.hero { background:var(--ink); color:var(--bg); padding:64px 56px 48px; }
+.hero .eye { font-size:18px; color:var(--gold); font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-bottom:16px; }
+.hero h1 { font-size:46px; line-height:1.12; max-width:900px; }
+.hero p { font-size:19px; line-height:1.55; color:#C9D3E6; max-width:760px; margin-top:20px; }
+.hero .stat-row { display:flex; gap:40px; margin-top:32px; flex-wrap:wrap; }
+.hero .stat b { display:block; font-size:34px; font-family:'Space Grotesk',Arial,sans-serif; color:var(--gold); }
+.hero .stat span { font-size:14px; color:#C9D3E6; }
+</style>
+<div class="hero">
+  <h1>Security Controls for Retrieval Augmented Generation (RAG) AI Stacks.</h1>
+  <p>A single attack scenario shows the one or two controls that stop it. In practice, a team doesn't harden a system against one attack pattern &mdash; it hardens every component so that it resists as many attack patterns as possible, all the time. This map takes the controls from 21 threat model scenarios and lays all of them, Prevent / Limit / Detect, directly on the component that owns them. Nothing here is attack-specific: assume every control below is deployed simultaneously, on one shared RAG AI stack. Reference for students preparing for the TryHackMe AI1 certification exam</p>
+  <div class="stat-row">
+    <div class="stat"><b>21</b><span>components mapped</span></div>
+    <div class="stat"><b>86</b><span>distinct controls</span></div>
+    <div class="stat"><b>3</b><span>control types: Prevent · Limit · Detect</span></div>
+  </div>
+</div>
+
+<style>
+.legend { display:flex; gap:28px; flex-wrap:wrap; padding:22px 56px; background:#FFFEFB; border-bottom:1px solid var(--line); font-size:15px; color:var(--mute); align-items:center; position:sticky; top:0; z-index:5; }
+.legend b { color:var(--ink); }
+.legend .sw { display:inline-flex; align-items:center; gap:8px; }
+.legend .dot { width:12px; height:12px; border-radius:3px; display:inline-block; }
+</style>
+<div class="legend">
+  <b>How to read this:</b>
+  <span class="sw"><span class="dot" style="background:var(--blue)"></span>Prevent &mdash; stop the attack before it executes</span>
+  <span class="sw"><span class="dot" style="background:var(--amber)"></span>Limit &mdash; shrink the blast radius if it gets through</span>
+  <span class="sw"><span class="dot" style="background:var(--purple)"></span>Detect &mdash; notice it happened</span>
+</div>
+
+<style>
+.wrap { padding:40px 56px 100px; max-width:1760px; margin:0 auto; }
+.section { margin-bottom:56px; }
+.section-label { font-size:14px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin-bottom:18px; display:flex; align-items:center; gap:12px; }
+.section-label::after { content:""; flex:1; height:1px; background:var(--line); }
+.flow { display:flex; flex-wrap:wrap; align-items:stretch; gap:0; }
+.arrow { display:flex; align-items:center; justify-content:center; color:var(--line); font-size:26px; padding:0 6px; flex:0 0 auto; align-self:center; }
+.card { background:var(--card); border:1.5px solid #52637F; border-radius:10px; padding:18px 20px 20px; width:340px; flex:0 0 auto; display:flex; flex-direction:column; margin:8px 0; }
+.card-entry { width:300px; border-style:dashed; }
+.card-wide { width:100%; margin:20px 0; }
+.card-wide .ctls { columns:3; column-gap:28px; }
+.card-wide .ctls li { break-inside:avoid; margin-bottom:10px; }
+.card-head h3 { font-size:19px; line-height:1.2; }
+.card-head .sub { font-size:13px; color:var(--mute); margin-top:4px; }
+.card-head .count { display:inline-block; margin-top:8px; font-size:12px; font-weight:700; color:var(--ink); background:#EEF1F6; border-radius:20px; padding:3px 10px; }
+.ctls { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:9px; }
+.ctls li { display:flex; gap:9px; font-size:13.5px; line-height:1.4; align-items:baseline; }
+.ctls .tag { flex:0 0 auto; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; border-radius:4px; padding:2px 6px; color:#fff; }
+.v-prevent .tag { background:var(--blue); }
+.v-limit .tag { background:var(--amber); }
+.v-detect .tag { background:var(--purple); }
+.ctls .txt { color:var(--ink); }
+.note { font-size:13.5px; line-height:1.5; color:var(--mute); margin-top:12px; font-style:italic; }
+@media (max-width:900px) {
+  .hero, .wrap, .legend { padding-left:20px; padding-right:20px; }
+  .card { width:100%; }
+  .card-wide .ctls { columns:1; }
+  .arrow { transform:rotate(90deg); }
+}
+</style>
+
+<div class="wrap">
+
+  <div class="section">
+    <div class="section-label">Entry clients &mdash; where untrusted input originates</div>
+    <div class="flow"><div class="card card-entry" id="end_user"><div class="card-head"><h3>End User</h3><p class="sub">Chat / API client</p><span class="count">0 controls</span></div><p class="note">Trust boundary origin, not a control point. Every control that matters starts downstream of here, at the API Gateway.</p></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card card-entry" id="staff"><div class="card-head"><h3>Internal User / Staff</h3><p class="sub">Employee or support tooling</p><span class="count">0 controls</span></div><p class="note">Trust boundary origin, not a control point. An internal account is still an untrusted input source — the same downstream controls apply.</p></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Live request path</div>
+    <div class="flow"><div class="card" id="gateway"><div class="card-head"><h3>API Gateway</h3><p class="sub">auth · limits</p><span class="count">9 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">input length limits and content filtering</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">input classifier such as Llama Prompt Guard 2</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">rate limits, input length validation, per-user quotas</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">authenticate and pass verified identity</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">authentication, rate limits and query quotas</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">tool rights tied to the logged-in user’s role</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">authentication and input PII screening</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">authentication and rate limits on queries</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">strip verbose errors; restrict /metrics</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="orch"><div class="card-head"><h3>Orchestrator</h3><p class="sub">session · memory</p><span class="count">2 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">validate what is saved; keep memory per user and expire it</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">pin model version; protect and rotate API keys</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="prompt"><div class="card-head"><h3>Prompt Construction</h3><span class="count">7 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">injection detection, delimiters, role separation</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">scan and sanitize retrieved chunks; never in system role</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">hardened system prompt: tight scope, explicit refusals, persona limits</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">harden; no secrets, credentials or internal URLs in the prompt</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">treat history as untrusted and screen it</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">system prompt change control</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">context size and token budgets</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="llm"><div class="card-head"><h3>LLM Inference</h3><span class="count">0 controls</span></div><p class="note">Not a dedicated control point in this material. The LLM call itself is secured indirectly: upstream by Prompt Construction (what reaches it) and downstream by the Tool Layer and Output Processing (what it is allowed to trigger and say). Provider-level alignment and safety tuning sit here too, but that is the vendor&#x27;s control, not yours.</p></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="tools"><div class="card-head"><h3>Tool Layer</h3><p class="sub">functions</p><span class="count">5 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">parameterized queries; never stitch model text into SQL or shell</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">least privilege, read-only default, tool allowlist</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">least privilege, scoped to this user</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">least privilege; human approval to send or write</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">keep credentials server-side, outside the model</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="hosp"><div class="card-head"><h3>Backend Records Systems</h3><p class="sub">reached via the tool layer</p><span class="count">2 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">human approval before any write or send</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">database account limited to needed actions</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="output"><div class="card-head"><h3>Output Processing</h3><p class="sub">last stop before the response leaves</p><span class="count">11 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">output guardrails before anything returns</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">content safety filter on every response</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">validate against a schema; encode before rendering</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">PII redaction on responses</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">redact PII; do not expose confidence scores</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">response length limits</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">safety check answers that rely on memory</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">show sources so a reviewer can verify</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">return only what is needed, no raw scores</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">check responses and tool calls for hijacking</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">filter responses for prompt text and secrets</span></li></ul></div></div>
+    <div class="card card-wide" id="log"><div class="card-head"><h3>Logging and Monitoring</h3><p class="sub">cross-cutting — watches every component</p><span class="count">17 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">redact PII before storage; encrypt; restrict access</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">review whole conversations for escalation</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">alert on extraction attempts</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">token and cost alerts, circuit breakers</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">watch for behavior shifting across turns</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">flag unexpected tool calls</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">monitor tool invocations, especially writes</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">compare behavior before and after data updates</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">monitor gradual output drift</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">alert on probing and namespace enumeration</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">monitor answer quality and drift</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">monitor for behavior drift</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">detect repetitive probing</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">spot high-volume, systematic query patterns</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">model loading telemetry</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">behavior baseline monitoring</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">detect scans and enumeration</span></li></ul></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">RAG knowledge path</div>
+    <div class="flow"><div class="card" id="ext"><div class="card-head"><h3>External Sources</h3><p class="sub">uploads · email · web · vendor feeds</p><span class="count">0 controls</span></div><p class="note">Not a control point itself — it is the untrusted-content boundary. Everything from here is governed by the Ingestion Pipeline&#x27;s validation and source approval before it ever reaches the Knowledge Base.</p></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="ingest"><div class="card-head"><h3>Ingestion Pipeline</h3><span class="count">5 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">validate sources and scan documents</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">redact PII (NER) before embedding</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">source verification and approval before indexing</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">validate and review content; catch duplicates and stuffing</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">redact PII before it is ever embedded</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="kb"><div class="card-head"><h3>Knowledge Base</h3><span class="count">4 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">write access control, ownership and change logs</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">restrict who can add or change documents</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">review, version and retire outdated documents</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">periodic review of indexed content</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="embed"><div class="card-head"><h3>Embedding Model</h3><span class="count">0 controls</span></div><p class="note">Not a dedicated control point in this material. It is protected on both sides: the Ingestion Pipeline screens content before it is ever embedded, and the Vector Database controls who can read the embeddings afterward.</p></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="vdb"><div class="card-head"><h3>Vector Database</h3><span class="count">3 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">separate indexes per role or tenant, or enforced metadata</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">authentication and authorization on every operation; patch</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">delete stale embeddings and invalidate caches</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="retriever"><div class="card-head"><h3>RAG Retriever</h3><span class="count">3 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">filter by user, account and role BEFORE similarity search</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">sensible top-k; remove stale entries and caches</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">watch for the same documents dominating results</span></li></ul></div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Model build and supply chain</div>
+    <div class="flow"><div class="card" id="supply"><div class="card-head"><h3>Third Parties</h3><p class="sub">model hubs · PyPI · API providers</p><span class="count">2 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">vet publisher and model card</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">provider due diligence</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="traindata"><div class="card-head"><h3>Training Data Pipeline</h3><span class="count">2 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">verify provenance, validate and control access to data</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">remove or anonymize PII before training; differential privacy</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="train"><div class="card-head"><h3>Training / Fine-Tuning</h3><span class="count">3 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">pinned versions and hash-checked lockfiles</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">test against a trusted validation set before release</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">pip-audit in the build</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="registry"><div class="card-head"><h3>Model Registry</h3><span class="count">7 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">restrict direct access to model files</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">quarantine, verify source and hash, scan, then approve</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">require SafeTensors; weights_only=True</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">sandbox evaluation before adopting a change</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">scoped tokens; audit storage bucket policies</span></li><li class="v-limit"><span class="tag">Limit</span><span class="txt">signed, versioned models with rollback; keep an ML-BOM</span></li><li class="v-detect"><span class="tag">Detect</span><span class="txt">SBOM (SPDX or CycloneDX) for each release</span></li></ul></div><div class="arrow" aria-hidden="true">&#8594;</div><div class="card" id="infra"><div class="card-head"><h3>ML Infrastructure</h3><p class="sub">MLflow · Jupyter · GPUs · storage</p><span class="count">4 controls</span></div><ul class="ctls"><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">keep database ports off the public network</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">single private package index</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">require auth; block AI service ports at the perimeter</span></li><li class="v-prevent"><span class="tag">Prevent</span><span class="txt">Jupyter token, not bound to 0.0.0.0; Triton control mode none</span></li></ul></div></div>
+  </div>
+
+</div>
+
+
+<style>
+.explorer { max-width:1760px; margin:0 auto; padding:48px 56px 110px; border-top:1px solid var(--line); }
+.explorer-head h2 { font-size:34px; margin-bottom:12px; }
+.explorer-head p { color:var(--mute); font-size:15px; max-width:900px; line-height:1.55; margin-bottom:28px; }
+.tb-legend { margin-bottom:28px; padding:20px 24px; background:#FFFEFB; border:1.5px solid var(--line); border-radius:12px; }
+.tb-legend h3 { font-size:15px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:14px; color:var(--mute); }
+.tb-row { display:grid; grid-template-columns:44px 1fr; gap:14px; align-items:start; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px; }
+.tb-row:first-of-type { border-top:none; }
+.tb-badge { display:inline-flex; align-items:center; justify-content:center; width:36px; height:26px; background:var(--amber); color:#fff; font-weight:700; border-radius:5px; font-size:13px; }
+.tb-content { display:flex; flex-direction:column; gap:2px; }
+.tb-name { font-weight:700; color:var(--ink); }
+.tb-where { color:#1856B8; }
+.tb-ctrl { color:var(--mute); }
+.explorer-controls { display:flex; gap:24px; flex-wrap:wrap; margin-bottom:28px; }
+.explorer-controls label { display:flex; flex-direction:column; gap:6px; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); }
+.explorer-controls select { font-family:'Inter',Arial,sans-serif; font-size:15.5px; font-weight:600; color:var(--ink); padding:10px 14px; border:1.5px solid #52637F; border-radius:8px; background:#fff; min-width:300px; }
+.explorer-stage { position:relative; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:32px; }
+.ex-title { font-size:26px; margin-bottom:4px; }
+.ex-tag { color:var(--mute); font-size:15px; margin-bottom:10px; }
+.ex-desc { color:var(--ink); font-size:15px; line-height:1.5; max-width:760px; margin-bottom:22px; }
+.ex-layout { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+.ex-diagram-wrap { flex:1 1 820px; min-width:320px; position:relative; }
+.ex-diagram-wrap svg { width:100%; height:auto; display:block; }
+.ex-panel { flex:0 0 380px; display:flex; flex-direction:column; gap:12px; min-width:280px; }
+.ex-example { color:#8F1C13; font-size:15px; line-height:1.5; max-width:760px; margin-bottom:22px; }
+.ex-ctl-heading { font-size:15px; font-weight:700; color:var(--ink); margin:0 0 4px; text-transform:uppercase; letter-spacing:.03em; }
+.ex-ctl { background:#FFFEFB; border-left:8px solid var(--blue); padding:9px 14px; font-size:13.5px; line-height:1.4; }
+.ex-ctl.gold { border-left:8px solid var(--gold); background:#FFF3CF; }
+.ex-ctl .who { color:var(--blue); font-weight:700; display:block; margin-bottom:2px; }
+@media (max-width:900px) {
+  .explorer { padding-left:20px; padding-right:20px; }
+  .ex-layout { flex-direction:column; }
+  .ex-diagram-wrap { flex:0 0 auto; width:100%; }
+  .ex-panel { flex:1 1 auto; width:100%; }
+  .explorer-controls select { min-width:0; width:100%; }
+}
+</style>
+
+<div class="explorer" id="explorer">
+  <div class="explorer-head">
+    <h2>Interactive attack &amp; control explorer</h2>
+    <p>Pick an industry and an attack scenario laid over the same architecture. The attack path is overlaid in red and the numbered controls are placed on the components that stop it.</p>
+  </div>
+  <div class="tb-legend" id="tbLegend">
+    <h3>Trust boundaries (B1&ndash;B5)</h3>
+    <div class="tb-row">
+      <span class="tb-badge">B1</span>
+      <div class="tb-content">
+        <span class="tb-name">User to system</span>
+        <span class="tb-where" id="tbB1Where">Patient and doctor clients &rarr; API Gateway</span>
+        <span class="tb-ctrl">Authentication, rate limiting, input length validation, content filtering</span>
+      </div>
+    </div>
+    <div class="tb-row">
+      <span class="tb-badge">B2</span>
+      <div class="tb-content">
+        <span class="tb-name">System to LLM</span>
+        <span class="tb-where">Prompt Construction &rarr; LLM</span>
+        <span class="tb-ctrl">Prompt injection detection, system prompt hardening, context size limits</span>
+      </div>
+    </div>
+    <div class="tb-row">
+      <span class="tb-badge">B3</span>
+      <div class="tb-content">
+        <span class="tb-name">LLM to tools</span>
+        <span class="tb-where" id="tbB3Where">LLM &rarr; Tool Layer &rarr; EHR</span>
+        <span class="tb-ctrl">Parameterized queries, least privilege, approval for writes</span>
+      </div>
+    </div>
+    <div class="tb-row">
+      <span class="tb-badge">B4</span>
+      <div class="tb-content">
+        <span class="tb-name">External data</span>
+        <span class="tb-where">Sources &rarr; Ingestion; Retriever &rarr; Prompt</span>
+        <span class="tb-ctrl">Source validation, sanitize content before it enters the prompt</span>
+      </div>
+    </div>
+    <div class="tb-row">
+      <span class="tb-badge">B5</span>
+      <div class="tb-content">
+        <span class="tb-name">System to user</span>
+        <span class="tb-where">Output Processing &rarr; Clients</span>
+        <span class="tb-ctrl">Output sanitization, PII redaction, length limits, safety filters</span>
+      </div>
+    </div>
+  </div>
+  <div class="explorer-controls">
+    <label>Industry
+      <select id="industrySelect"></select>
+    </label>
+    <label>Attack type
+      <select id="attackSelect"></select>
+    </label>
+  </div>
+  <div class="explorer-stage" id="explorerStage">
+    <p style="color:var(--mute)">Loading…</p>
+  </div>
+</div>
+
+<script>
+(function(){
+var INK='#14213D', RED='#B42318', BLUE='#1856B8', GOLD='#F2B01E', AMB='#A8550A', MUTE='#667085', LINE='#98A2B3';
+var F="'Inter', Arial, sans-serif";
+
+var N_BASE = {
+ patient:[15,45,180,72,['Patient AI','Client']],
+ doctor:[15,140,180,72,['Doctor AI','Client']],
+ gateway:[255,80,175,90,['API Gateway','auth · limits']],
+ orch:[485,80,175,90,['Orchestrator','session · memory']],
+ prompt:[715,80,175,90,['Prompt','Construction']],
+ llm:[945,80,175,90,['LLM Model','Inference']],
+ tools:[1180,80,150,90,['Tool Layer','functions']],
+ hosp:[1180,225,150,82,['EHR · Rx ·','Scheduling']],
+ output:[715,228,175,76,['Output','Processing']],
+ log:[255,338,1075,48,['Logging and Monitoring']],
+ retriever:[715,455,175,80,['RAG','Retriever']],
+ vdb:[945,455,175,80,['Vector','Database']],
+ ext:[15,600,180,90,['External Sources','uploads · email','web · vendor feeds']],
+ ingest:[255,600,175,90,['Ingestion','Pipeline']],
+ kb:[485,600,175,90,['Knowledge','Database']],
+ embed:[715,600,175,90,['Embedding','Model']],
+ supply:[15,765,180,90,['Third Parties','model hubs · PyPI','API provider']],
+ traindata:[255,765,175,90,['Training Data','Pipeline']],
+ train:[485,765,175,90,['Training and','Fine-Tuning']],
+ registry:[715,765,175,90,['Model','Registry']],
+ infra:[945,765,175,90,['ML Infrastructure','MLflow · Jupyter','GPUs · storage']]
+};
+var VARY_NODES = ['patient','doctor','hosp','kb'];
+var SUB_NODES = {gateway:1, orch:1, ext:1, supply:1, infra:1};
+
+var E = {
+ 'p-g':[[195,81],[225,81],[225,108],[255,108]],
+ 'd-g':[[195,165],[225,165],[225,142],[255,142]],
+ 'g-o':[[430,125],[485,125]],
+ 'o-p':[[660,125],[715,125]],
+ 'p-l':[[890,125],[945,125]],
+ 'l-t':[[1120,105],[1180,105]],
+ 't-h':[[1255,170],[1255,225]],
+ 'l-out':[[1032,170],[1032,266],[890,266]],
+ 'out-u':[[715,266],[105,266],[105,212]],
+ 'o-r':[[572,170],[572,205],[690,205],[690,478],[715,478]],
+ 'r-p':[[802,455],[802,410],[915,410],[915,200],[840,200],[840,170]],
+ 'r-v':[[890,495],[945,495]],
+ 'r-e':[[802,535],[802,600]],
+ 'x-i':[[195,645],[255,645]],
+ 'i-k':[[430,645],[485,645]],
+ 'k-e':[[660,645],[715,645]],
+ 'e-v':[[890,645],[1032,645],[1032,535]],
+ 's-td':[[195,810],[255,810]],
+ 'td-tr':[[430,810],[485,810]],
+ 'tr-reg':[[660,810],[715,810]],
+ 'reg-l':[[802,765],[802,725],[1150,725],[1150,145],[1120,145]],
+ 's-tr':[[150,765],[150,724],[572,724],[572,765]],
+ 's-reg':[[105,855],[105,878],[802,878],[802,855]]
+};
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function txt(x,y,s,size,fill,w,anchor,extra){
+  size=size||19; fill=fill||INK; w=w||400; anchor=anchor||'middle'; extra=extra||'';
+  return '<text x="'+x+'" y="'+y+'" font-family="'+F+'" font-size="'+size+'" font-weight="'+w+'" fill="'+fill+'" text-anchor="'+anchor+'" '+extra+'>'+esc(s)+'</text>';
+}
+function edgePath(k,color,wd,dash){
+  dash = dash || '';
+  var p = E[k];
+  var pts = p.map(function(pt){return pt[0]+','+pt[1];}).join(' ');
+  var s = '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="'+wd+'" '+dash+'/>';
+  var a = p[p.length-2], b = p[p.length-1];
+  var x1=a[0], y1=a[1], x2=b[0], y2=b[1];
+  var ah = 7+wd, polyPts;
+  if (x1===x2){
+    var d = y2>y1 ? 1 : -1;
+    polyPts = x2+','+y2+' '+(x2-ah*0.6)+','+(y2-d*ah)+' '+(x2+ah*0.6)+','+(y2-d*ah);
+  } else {
+    var d2 = x2>x1 ? 1 : -1;
+    polyPts = x2+','+y2+' '+(x2-d2*ah)+','+(y2-ah*0.6)+' '+(x2-d2*ah)+','+(y2+ah*0.6);
+  }
+  return s + '<polygon points="'+polyPts+'" fill="'+color+'"/>';
+}
+function diagram(N, hot, entry, path, ctr, label, ariaLabel){
+  hot = hot||[]; entry = entry||[]; path = path||[]; ctr = ctr||[];
+  ariaLabel = ariaLabel || label || '';
+  var o = [];
+  o.push('<svg viewBox="0 0 1340 890" width="1340" height="890" aria-label="'+esc(ariaLabel)+'" style="position:absolute;left:0;top:0">');
+  o.push('<rect x="0" y="0" width="1340" height="890" rx="14" fill="#FFFEFB"/>');
+  o.push(txt(272,28,'LIVE REQUEST PATH',17,MUTE,700,'start'));
+  o.push(txt(15,445,'RAG KNOWLEDGE PATH',17,MUTE,700,'start'));
+  o.push(txt(15,750,'MODEL BUILD AND SUPPLY CHAIN',17,MUTE,700,'start'));
+  var pathSet = {}; path.forEach(function(k){pathSet[k]=1;});
+  Object.keys(E).forEach(function(k){
+    if (!pathSet[k] && k!=='s-tr') o.push(edgePath(k,LINE,2));
+  });
+  path.forEach(function(k){ o.push(edgePath(k,RED,5,'stroke-dasharray="12 6"')); });
+  var d = 'stroke="'+AMB+'" stroke-width="3" stroke-dasharray="4 5"';
+  [[240,40,240,215],[240,232,240,310],[917,45,917,188],[1150,45,1150,95],[480,425,1135,425],[224,582,224,708]].forEach(function(l){
+    o.push('<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" '+d+'/>');
+  });
+  [[240,34,'B1'],[240,330,'B5'],[917,38,'B2'],[1150,38,'B3'],[458,431,'B4'],[224,576,'B4']].forEach(function(b){
+    o.push('<rect x="'+(b[0]-19)+'" y="'+(b[1]-17)+'" width="38" height="23" rx="5" fill="'+AMB+'"/>'+txt(b[0],b[1],b[2],16,'#FFFFFF',700));
+  });
+  var hotSet = {}; hot.forEach(function(k){hotSet[k]=1;});
+  Object.keys(N).forEach(function(k){
+    var n = N[k]; var x=n[0],y=n[1],w=n[2],h=n[3],l=n[4];
+    var fill='#E9EEF6', st='#52637F', sw=1.5;
+    if (hotSet[k]){ fill='#FBE3E0'; st=RED; sw=3.5; }
+    o.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9" fill="'+fill+'" stroke="'+st+'" stroke-width="'+sw+'"/>');
+    var n2 = l.length;
+    var y0 = y+h/2-(n2-1)*11+6;
+    l.forEach(function(s,i){
+      var main = (i===0) || !SUB_NODES[k];
+      o.push(txt(x+w/2, y0+i*22, s, main?19:16, INK, main?700:400));
+    });
+  });
+  entry.forEach(function(k){
+    var n = N[k]; var x=n[0],y=n[1],w=n[2],h=n[3];
+    o.push('<rect x="'+(x+6)+'" y="'+(y+h-11)+'" width="104" height="22" rx="5" fill="'+RED+'"/>'+txt(x+58,y+h+5,'ATTACK IN',14,'#FFFFFF',700));
+  });
+  var used = {};
+  ctr.forEach(function(pair,i){
+    var node = pair[0], primary = pair[1];
+    var n = N[node]; var x=n[0],y=n[1],w=n[2],h=n[3];
+    var j = used[node]||0; used[node]=j+1;
+    var cx = x+w-6-j*42, cy = y-2;
+    if (primary){
+      o.push('<circle cx="'+cx+'" cy="'+cy+'" r="23" fill="'+GOLD+'"/><circle cx="'+cx+'" cy="'+cy+'" r="17" fill="'+BLUE+'"/>');
+    } else {
+      o.push('<circle cx="'+cx+'" cy="'+cy+'" r="19" fill="'+BLUE+'" stroke="#FFFFFF" stroke-width="3"/>');
+    }
+    o.push(txt(cx,cy+7,String(i+1),20,'#FFFFFF',700));
+  });
+  o.push('</svg>');
+  return o.join('');
+}
+
+var GROUPS = [
+  {label:'Prompt and application attacks', ids:['direct','indirect','jail','leak','dow','memory','output','agency','disclose']},
+  {label:'RAG knowledge path attacks', ids:['ingestion','corpus','access','vecattack','stale']},
+  {label:'Model, supply chain and platform attacks', ids:['trainpoison','extractdata','modelext','modelfile','depend','api','recon']}
+];
+
+var DATA = null;
+var industrySelect = document.getElementById('industrySelect');
+var attackSelect = document.getElementById('attackSelect');
+var stage = document.getElementById('explorerStage');
+
+fetch('attacks_data.json').then(function(r){return r.json();}).then(function(data){
+  DATA = data;
+  data.industries.forEach(function(ind){
+    var opt = document.createElement('option');
+    opt.value = ind.key; opt.textContent = ind.label;
+    industrySelect.appendChild(opt);
+  });
+  var refList = data.attacksByIndustry[data.industries[0].key];
+  var byId = {}; refList.forEach(function(a,i){ byId[a.id] = {a:a, n:i+1}; });
+  GROUPS.forEach(function(g){
+    var og = document.createElement('optgroup'); og.label = g.label;
+    g.ids.forEach(function(id){
+      var rec = byId[id];
+      var opt = document.createElement('option');
+      opt.value = id; opt.textContent = rec.n + '. ' + rec.a.t;
+      og.appendChild(opt);
+    });
+    attackSelect.appendChild(og);
+  });
+  render();
+  industrySelect.addEventListener('change', render);
+  attackSelect.addEventListener('change', render);
+}).catch(function(err){
+  stage.innerHTML = '<p style="color:var(--mute)">Could not load scenario data (' + esc(err.message||err) + ').</p>';
+});
+
+function render(){
+  if (!DATA) return;
+  var indKey = industrySelect.value;
+  var attackId = attackSelect.value;
+  var ind = DATA.industries.filter(function(i){return i.key===indKey;})[0];
+  var list = DATA.attacksByIndustry[indKey];
+  var idx = -1;
+  var a = null;
+  for (var i=0;i<list.length;i++){ if (list[i].id===attackId){ a=list[i]; idx=i; break; } }
+  if (!a) return;
+
+  var b1Where = document.getElementById('tbB1Where');
+  var b3Where = document.getElementById('tbB3Where');
+  if (b1Where) b1Where.textContent = ind.b1Clients + ' → API Gateway';
+  if (b3Where) b3Where.textContent = 'LLM → Tool Layer → ' + ind.b3Target;
+
+  var N = {};
+  Object.keys(N_BASE).forEach(function(k){
+    var base = N_BASE[k];
+    if (VARY_NODES.indexOf(k) !== -1){
+      N[k] = [base[0],base[1],base[2],base[3], ind.nodes[k]];
+    } else {
+      N[k] = base.slice();
+    }
+  });
+
+  function nameFor(node){
+    if (VARY_NODES.indexOf(node) !== -1) return ind.nm[node];
+    return DATA.nmShared[node];
+  }
+
+  var ctr = a.c.map(function(c,i){ return [c[0], i===0]; });
+  var ariaLabel = a.t + ': attack path in red and numbered control placements on the ' + ind.label + ' RAG stack';
+  var svg = diagram(N, a.hot, a.entry, a.path, ctr, null, ariaLabel);
+
+  var items = a.c.map(function(c,i){
+    var node=c[0], typ=c[1], what=c[2];
+    var goldCls = i===0 ? ' gold' : '';
+    var bestPick = i===0 ? ' · BEST PICK' : '';
+    return '<div class="ex-ctl'+goldCls+'"><span class="who">'+(i+1)+'. '+esc(nameFor(node))+bestPick+'</span><p><b>'+esc(typ)+':</b> '+esc(what)+'</p></div>';
+  }).join('');
+
+  var meta = (DATA.attackMeta && DATA.attackMeta[a.id]) || {tag:a.tag, desc:''};
+
+  stage.innerHTML =
+    '<h3 class="ex-title">'+(idx+1)+'. '+esc(a.t)+'</h3>'+
+    '<p class="ex-tag">'+esc(meta.tag)+'</p>'+
+    (meta.desc ? '<p class="ex-desc">'+esc(meta.desc)+'</p>' : '')+
+    '<p class="ex-example"><b>'+esc(ind.exampleLabel)+':</b> '+esc(a.ex)+'</p>'+
+    '<div class="ex-layout">'+
+      '<div class="ex-diagram-wrap" style="aspect-ratio:1340/890">'+svg+'</div>'+
+      '<div class="ex-panel">'+
+        '<h4 class="ex-ctl-heading">Defensive Controls to Stop This Attack</h4>'+
+        items+
+      '</div>'+
+    '</div>';
+}
+})();
+</script>
+
+<style>
+.foot { padding:36px 56px 64px; border-top:1px solid var(--line); color:var(--mute); font-size:13.5px; max-width:1760px; margin:0 auto; }
+.foot .refs { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.foot .refs a { color:var(--blue); text-decoration:none; }
+.foot .refs a:hover { text-decoration:underline; }
+</style>
+<div class="foot">
+  <p>Controls drawn from the 21 attack scenarios in the AI-1 course material (OWASP LLM Top 10, STRIDE-AI, MITRE ATLAS/ATT&amp;CK, NIST AI RMF). Component names are generic so this map applies to any organization's RAG AI stack, not one industry's. This is a target end state for study purposes, not a vendor-specific implementation guide.</p>
+  <ul class="refs">
+    <li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP LLM Top 10 &ndash; genai.owasp.org/llm-top-10</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/security/engineering/threat-modeling-aiml" target="_blank" rel="noopener">STRIDE-AI (Microsoft threat modeling for AI/ML systems) &ndash; learn.microsoft.com</a></li>
+    <li><a href="https://atlas.mitre.org/" target="_blank" rel="noopener">MITRE ATLAS &ndash; atlas.mitre.org</a></li>
+    <li><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK &ndash; attack.mitre.org</a></li>
+    <li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">NIST AI Risk Management Framework &ndash; nist.gov/itl/ai-risk-management-framework</a></li>
+  </ul>
+</div>
+
+</body>
+</html>
